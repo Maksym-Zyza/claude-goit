@@ -26,19 +26,31 @@ function idFromUrl(url: string): number {
   return Number(match[1])
 }
 
+function toSummary({ name, url }: { name: string; url: string }): PokemonSummary {
+  const id = idFromUrl(url)
+  return { id, name, imageUrl: `${ARTWORK_URL}/${id}.png` }
+}
+
+async function fetchList(query: string, signal?: AbortSignal): Promise<PokemonListResponse> {
+  const res = await fetch(`${API_URL}?${query}`, { signal })
+  if (!res.ok) throw new Error(`PokeAPI responded with ${res.status}`)
+  return (await res.json()) as PokemonListResponse
+}
+
 export async function fetchPokemonPage(
   offset: number,
   limit: number = PAGE_SIZE,
   signal?: AbortSignal,
 ): Promise<PokemonPage> {
-  const res = await fetch(`${API_URL}?limit=${limit}&offset=${offset}`, { signal })
-  if (!res.ok) throw new Error(`PokeAPI responded with ${res.status}`)
-  const data = (await res.json()) as PokemonListResponse
-  return {
-    items: data.results.map(({ name, url }) => {
-      const id = idFromUrl(url)
-      return { id, name, imageUrl: `${ARTWORK_URL}/${id}.png` }
-    }),
-    hasMore: data.next !== null,
-  }
+  const data = await fetchList(`limit=${limit}&offset=${offset}`, signal)
+  return { items: data.results.map(toSummary), hasMore: data.next !== null }
+}
+
+// Alternative forms (e.g. "pikachu-rock-star") have ids above this value and
+// often have no official artwork, so they are left out of the full list.
+const MAX_SPECIES_ID = 10000
+
+export async function fetchAllPokemon(signal?: AbortSignal): Promise<PokemonSummary[]> {
+  const data = await fetchList('limit=100000&offset=0', signal)
+  return data.results.map(toSummary).filter((p) => p.id < MAX_SPECIES_ID)
 }

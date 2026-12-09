@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchPokemonPage } from './pokemon'
+import { fetchAllPokemon, fetchPokemonPage } from './pokemon'
 
 function mockFetch(body: unknown, ok = true, status = 200) {
   const fn = vi.fn().mockResolvedValue({ ok, status, json: async () => body })
@@ -37,5 +37,26 @@ describe('fetchPokemonPage', () => {
   it('throws when the response is not ok', async () => {
     mockFetch({}, false, 500)
     await expect(fetchPokemonPage(0)).rejects.toThrow('500')
+  })
+})
+
+describe('fetchAllPokemon', () => {
+  it('requests the full list and drops alternative forms', async () => {
+    const fetchMock = mockFetch({
+      next: null,
+      results: [
+        { name: 'pikachu', url: 'https://pokeapi.co/api/v2/pokemon/25/' },
+        { name: 'pikachu-rock-star', url: 'https://pokeapi.co/api/v2/pokemon/10080/' },
+        { name: 'ursaluna-bloodmoon', url: 'https://pokeapi.co/api/v2/pokemon/10272/' },
+      ],
+    })
+    const all = await fetchAllPokemon()
+    expect(fetchMock.mock.calls[0][0]).toBe('https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0')
+    expect(all.map((x) => x.name)).toEqual(['pikachu'])
+  })
+
+  it('throws when the response is not ok', async () => {
+    mockFetch({}, false, 503)
+    await expect(fetchAllPokemon()).rejects.toThrow('503')
   })
 })
