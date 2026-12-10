@@ -31,6 +31,10 @@ function toSummary({ name, url }: { name: string; url: string }): PokemonSummary
   return { id, name, imageUrl: `${ARTWORK_URL}/${id}.png` }
 }
 
+// Alternative forms (e.g. "pikachu-rock-star") have ids above this value and
+// often have no official artwork, so they are left out of the catalog and search.
+const MAX_SPECIES_ID = 10000
+
 async function fetchList(query: string, signal?: AbortSignal): Promise<PokemonListResponse> {
   const res = await fetch(`${API_URL}?${query}`, { signal })
   if (!res.ok) throw new Error(`PokeAPI responded with ${res.status}`)
@@ -43,7 +47,11 @@ export async function fetchPokemonPage(
   signal?: AbortSignal,
 ): Promise<PokemonPage> {
   const data = await fetchList(`limit=${limit}&offset=${offset}`, signal)
-  return { items: data.results.map(toSummary), hasMore: data.next !== null }
+  const all = data.results.map(toSummary)
+  const items = all.filter((p) => p.id < MAX_SPECIES_ID)
+  // Forms come after all species in the API order, so a filtered entry means
+  // the real catalog has ended even if the API still reports a next page.
+  return { items, hasMore: data.next !== null && items.length === all.length }
 }
 
 export interface PokemonStat {
@@ -102,10 +110,6 @@ export async function fetchPokemonDetails(id: number, signal?: AbortSignal): Pro
     stats,
   }
 }
-
-// Alternative forms (e.g. "pikachu-rock-star") have ids above this value and
-// often have no official artwork, so they are left out of the full list.
-const MAX_SPECIES_ID = 10000
 
 export async function fetchAllPokemon(signal?: AbortSignal): Promise<PokemonSummary[]> {
   const data = await fetchList('limit=100000&offset=0', signal)
