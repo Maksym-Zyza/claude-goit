@@ -143,13 +143,14 @@ export default function App() {
             )}
             {hasMore && !error && items.length > 0 && (
               <div className="mt-6 text-center">
-                {/* Stays mounted while loading so keyboard focus is not lost. */}
+                {/* Stays mounted and focusable while loading: a truly disabled button
+                    loses keyboard focus in browsers. loadMore ignores repeat clicks. */}
                 <button
                   type="button"
-                  disabled={loading}
+                  aria-disabled={loading}
                   aria-busy={loading}
                   onClick={() => void loadMore()}
-                  className="rounded-lg bg-indigo-600 px-5 py-2 text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-lg bg-indigo-600 px-5 py-2 text-white hover:bg-indigo-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
                 >
                   Завантажити ще
                 </button>

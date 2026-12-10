@@ -232,7 +232,7 @@ describe('App catalog', () => {
     expect(screen.queryByRole('button', { name: 'Завантажити ще' })).not.toBeInTheDocument()
   })
 
-  it('keeps the load-more button mounted but disabled while the next page loads', async () => {
+  it('keeps the load-more button mounted, focused and aria-disabled while the next page loads', async () => {
     let release!: () => void
     stubPages((offset) =>
       offset === 0
@@ -249,7 +249,7 @@ describe('App catalog', () => {
     await act(async () => {})
 
     expect(screen.getByRole('button', { name: 'Завантажити ще' })).toBe(button)
-    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute('aria-disabled', 'true')
     expect(button).toHaveFocus()
     expect(screen.getByRole('status')).toHaveTextContent('Завантаження…')
 
