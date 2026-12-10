@@ -7,6 +7,7 @@ import {
 } from './api/pokemon'
 import { PokemonGrid } from './components/PokemonGrid'
 import { SearchBar } from './components/SearchBar'
+import { ThemeToggle } from './components/ThemeToggle'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
 import { filterPokemon } from './lib/filterPokemon'
 
@@ -82,10 +83,13 @@ export default function App() {
   )
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <header className="border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
         <div className="mx-auto max-w-7xl px-4 py-6">
-          <h1 className="text-2xl font-bold text-slate-900">Каталог покемонів</h1>
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Каталог покемонів</h1>
+            <ThemeToggle />
+          </div>
           <div className="mt-4 max-w-md">
             <SearchBar value={query} onChange={setQuery} />
           </div>
@@ -94,9 +98,9 @@ export default function App() {
       <main className="mx-auto max-w-7xl px-4 py-6">
         {needsAll ? (
           <>
-            {searchLoading && <p role="status" className="text-center text-slate-500">Шукаємо…</p>}
+            {searchLoading && <p role="status" className="text-center text-slate-500 dark:text-slate-400">Шукаємо…</p>}
             {hasError && (
-              <div role="alert" className="text-center text-red-600">
+              <div role="alert" className="text-center text-red-600 dark:text-red-400">
                 <p>Не вдалося виконати пошук.</p>
                 <button
                   type="button"
@@ -108,7 +112,7 @@ export default function App() {
               </div>
             )}
             {allPokemon && results.length === 0 && (
-              <p role="status" className="text-center text-slate-500">
+              <p role="status" className="text-center text-slate-500 dark:text-slate-400">
                 Нічого не знайдено за запитом «{searchTerm}»
               </p>
             )}
@@ -117,9 +121,9 @@ export default function App() {
         ) : (
           <>
             <PokemonGrid items={items} />
-            {loading && <p className="mt-6 text-center text-slate-500">Завантаження…</p>}
+            {loading && <p className="mt-6 text-center text-slate-500 dark:text-slate-400">Завантаження…</p>}
             {error && (
-              <div role="alert" className="mt-6 text-center text-red-600">
+              <div role="alert" className="mt-6 text-center text-red-600 dark:text-red-400">
                 <p>{error}</p>
                 <button
                   type="button"
