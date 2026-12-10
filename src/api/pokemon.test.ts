@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchAllPokemon, fetchPokemonPage } from './pokemon'
+import { fetchAllPokemon, fetchPokemonDetails, fetchPokemonPage } from './pokemon'
 
 function mockFetch(body: unknown, ok = true, status = 200) {
   const fn = vi.fn().mockResolvedValue({ ok, status, json: async () => body })
@@ -58,5 +58,49 @@ describe('fetchAllPokemon', () => {
   it('throws when the response is not ok', async () => {
     mockFetch({}, false, 503)
     await expect(fetchAllPokemon()).rejects.toThrow('503')
+  })
+})
+
+describe('fetchPokemonDetails', () => {
+  it('maps units, names and the four base stats', async () => {
+    const fetchMock = mockFetch({
+      height: 4,
+      weight: 60,
+      types: [{ type: { name: 'electric' } }],
+      abilities: [{ ability: { name: 'static' } }],
+      stats: [
+        { base_stat: 35, stat: { name: 'hp' } },
+        { base_stat: 50, stat: { name: 'special-attack' } },
+        { base_stat: 90, stat: { name: 'speed' } },
+      ],
+    })
+    const details = await fetchPokemonDetails(25)
+    expect(fetchMock.mock.calls[0][0]).toBe('https://pokeapi.co/api/v2/pokemon/25')
+    expect(details).toEqual({
+      types: ['electric'],
+      heightM: 0.4,
+      weightKg: 6,
+      abilities: ['static'],
+      stats: [
+        { label: 'HP', value: 35 },
+        { label: 'Speed', value: 90 },
+      ],
+    })
+  })
+
+  it('turns zero or missing values into null and empty lists', async () => {
+    mockFetch({ height: 0, types: null })
+    expect(await fetchPokemonDetails(1)).toEqual({
+      types: [],
+      heightM: null,
+      weightKg: null,
+      abilities: [],
+      stats: [],
+    })
+  })
+
+  it('throws when the response is not ok', async () => {
+    mockFetch({}, false, 404)
+    await expect(fetchPokemonDetails(1)).rejects.toThrow('404')
   })
 })

@@ -6,6 +6,7 @@ import {
   type PokemonSummary,
 } from './api/pokemon'
 import { PokemonGrid } from './components/PokemonGrid'
+import { PokemonModal } from './components/PokemonModal'
 import { SearchBar } from './components/SearchBar'
 import { ThemeToggle } from './components/ThemeToggle'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
@@ -16,6 +17,8 @@ export default function App() {
   const [hasMore, setHasMore] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [selected, setSelected] = useState<PokemonSummary | null>(null)
+  const closeModal = useCallback(() => setSelected(null), [])
   const offset = useRef(0)
   const inFlight = useRef(false)
 
@@ -116,11 +119,11 @@ export default function App() {
                 Нічого не знайдено за запитом «{searchTerm}»
               </p>
             )}
-            <PokemonGrid items={results} />
+            <PokemonGrid items={results} onSelect={setSelected} />
           </>
         ) : (
           <>
-            <PokemonGrid items={items} />
+            <PokemonGrid items={items} onSelect={setSelected} />
             {loading && <p className="mt-6 text-center text-slate-500 dark:text-slate-400">Завантаження…</p>}
             {error && (
               <div role="alert" className="mt-6 text-center text-red-600 dark:text-red-400">
@@ -148,6 +151,7 @@ export default function App() {
           </>
         )}
       </main>
+      {selected && <PokemonModal key={selected.id} pokemon={selected} onClose={closeModal} />}
     </div>
   )
 }

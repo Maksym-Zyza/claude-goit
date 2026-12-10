@@ -22,6 +22,9 @@ function installFetch() {
         if (failFull) return { ok: false, status: 500, json: async () => ({}) }
         return { ok: true, status: 200, json: async () => ({ next: null, results: FULL }) }
       }
+      if (/\/pokemon\/\d+$/.test(url)) {
+        return { ok: true, status: 200, json: async () => ({ height: 7, weight: 69, types: [{ type: { name: 'grass' } }] }) }
+      }
       if (failPage) return { ok: false, status: 500, json: async () => ({}) }
       return { ok: true, status: 200, json: async () => ({ next: 'x', results: FIRST_PAGE }) }
     }),
@@ -238,5 +241,28 @@ describe('App catalog', () => {
     await flush()
     expect(screen.getByRole('alert')).toBeInTheDocument()
     expect(screen.getByText('Bulbasaur')).toBeInTheDocument()
+  })
+})
+
+describe('App details modal', () => {
+  it('opens details for a clicked card and closes with Escape', async () => {
+    render(<App />)
+    await flush()
+    fireEvent.click(screen.getByRole('button', { name: 'Bulbasaur' }))
+    expect(screen.getByRole('dialog', { name: 'Bulbasaur' })).toBeInTheDocument()
+    await flush()
+    expect(screen.getByText('Grass')).toBeInTheDocument()
+    expect(screen.getByText('0,7 м')).toBeInTheDocument()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('opens details for a card found by search', async () => {
+    render(<App />)
+    await flush()
+    await type('pika')
+    fireEvent.click(screen.getByRole('button', { name: 'Pikachu' }))
+    expect(screen.getByRole('dialog', { name: 'Pikachu' })).toBeInTheDocument()
   })
 })
