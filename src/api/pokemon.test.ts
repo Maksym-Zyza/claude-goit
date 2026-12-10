@@ -61,6 +61,21 @@ describe('fetchAllPokemon', () => {
   })
 })
 
+describe('fetchPokemonPage alternate forms', () => {
+  it('drops forms with ids of 10000 or more and reports no more pages', async () => {
+    mockFetch({
+      next: 'https://pokeapi.co/api/v2/pokemon?offset=1026&limit=2',
+      results: [
+        { name: 'last-species', url: 'https://pokeapi.co/api/v2/pokemon/1025/' },
+        { name: 'pikachu-rock-star', url: 'https://pokeapi.co/api/v2/pokemon/10080/' },
+      ],
+    })
+    const page = await fetchPokemonPage(1024, 2)
+    expect(page.items.map((p) => p.id)).toEqual([1025])
+    expect(page.hasMore).toBe(false)
+  })
+})
+
 describe('fetchPokemonDetails', () => {
   it('maps units, names and the four base stats', async () => {
     const fetchMock = mockFetch({

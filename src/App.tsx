@@ -124,7 +124,11 @@ export default function App() {
         ) : (
           <>
             <PokemonGrid items={items} onSelect={setSelected} />
-            {loading && <p className="mt-6 text-center text-slate-500 dark:text-slate-400">Завантаження…</p>}
+            {loading && (
+              <p role="status" className="mt-6 text-center text-slate-500 dark:text-slate-400">
+                Завантаження…
+              </p>
+            )}
             {error && (
               <div role="alert" className="mt-6 text-center text-red-600 dark:text-red-400">
                 <p>{error}</p>
@@ -137,12 +141,15 @@ export default function App() {
                 </button>
               </div>
             )}
-            {hasMore && !loading && !error && items.length > 0 && (
+            {hasMore && !error && items.length > 0 && (
               <div className="mt-6 text-center">
+                {/* Stays mounted while loading so keyboard focus is not lost. */}
                 <button
                   type="button"
+                  disabled={loading}
+                  aria-busy={loading}
                   onClick={() => void loadMore()}
-                  className="rounded-lg bg-indigo-600 px-5 py-2 text-white hover:bg-indigo-700"
+                  className="rounded-lg bg-indigo-600 px-5 py-2 text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   Завантажити ще
                 </button>

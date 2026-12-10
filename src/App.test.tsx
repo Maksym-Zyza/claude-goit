@@ -232,6 +232,31 @@ describe('App catalog', () => {
     expect(screen.queryByRole('button', { name: 'Завантажити ще' })).not.toBeInTheDocument()
   })
 
+  it('keeps the load-more button mounted but disabled while the next page loads', async () => {
+    let release!: () => void
+    stubPages((offset) =>
+      offset === 0
+        ? ok(FIRST_PAGE, 'x')
+        : new Promise((resolve) => {
+            release = () => resolve(ok(SECOND_PAGE, null))
+          }),
+    )
+    render(<App />)
+    await flush()
+    const button = screen.getByRole('button', { name: 'Завантажити ще' })
+    button.focus()
+    fireEvent.click(button)
+    await act(async () => {})
+
+    expect(screen.getByRole('button', { name: 'Завантажити ще' })).toBe(button)
+    expect(button).toBeDisabled()
+    expect(button).toHaveFocus()
+    expect(screen.getByRole('status')).toHaveTextContent('Завантаження…')
+
+    await act(async () => release())
+    expect(screen.queryByRole('button', { name: 'Завантажити ще' })).not.toBeInTheDocument()
+  })
+
   it('keeps loaded cards when a later page fails', async () => {
     stubPages((offset) => (offset === 0 ? ok(FIRST_PAGE, 'x') : fail))
     render(<App />)
