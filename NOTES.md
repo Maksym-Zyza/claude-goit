@@ -1,46 +1,97 @@
 # Notes
 
-## Feature 1: Pokémon cards
+## Feature 1
 
-**Prompt:** "Start the first feature: Pokémon cards."
+### Prompt
 
-**Plan (plan mode).** I proposed Vite + React + TypeScript + Tailwind v4, a card grid fed by the PokeAPI list endpoint (`/pokemon?limit=24&offset=N`), and artwork URLs built from the Pokémon id, so there are no extra requests per card. I asked the user four questions and they chose: the recommended stack, Ukrainian UI text, a "Load more" button (24 per page), and Vitest.
+Створи сторінку-каталог з картками [зображення, номер і ім'я покемона].
+Дані бери з [PokeAPI].
+Документація API: [https://pokeapi.co/docs/v2].
+Стек: [React 19, Vite, TypeScript, Tailwind CSS v4, Vitest, ESLint].
+Готово, коли [на сторінці видно картки, індикатор завантаження, повідомлення про помилку з кнопкою повтору, і як це перевірити: у браузері та тестами].
+Перевір результат у браузері: покажи, що перевірив, що побачив і чого не перевірив.
+Якщо в консолі є помилки, наведи їх.
+Перед планом спитай мене про все, що незрозуміло.
+Після затвердження плану спершу створи в NOTES.md розділ «Feature 1» з підрозділами Prompt, Plan changes і Plan.
+У Prompt встав цей промпт без змін.
+У Plan changes перелічи українською, що я просив змінити в плані, або напиши None.
+У Plan встав затверджений план без змін, тільки зроби його заголовки на три рівні нижчими.
 
-**Corrections during planning.**
-- The user said NOTES.md is the file for these notes (they wrote "nodes.md"). It records how we worked, not the code changes.
-- The user noticed ESLint was missing from the plan. I added it.
+### Plan changes
 
-**What was built.** `src/api/pokemon.ts` (`fetchPokemonPage`), `PokemonCard`, `PokemonGrid`, `App` with loading and error states and a retry button, plus 4 Vitest tests.
+None.
 
-**Surprises while implementing.**
-- My assumption that the Vite template includes ESLint was wrong. It now ships oxlint. I replaced oxlint with ESLint, as the user asked.
-- `typescript-eslint` does not support TypeScript 7 (it needs <6.1). I pinned TypeScript to 6.0.3 instead of forcing the install.
-- The Vite template was generated in a scratchpad and copied in, to avoid overwriting `.git`, `LICENSE` and `README.md`.
+### Plan
 
-**Checks.** `npm run lint`, `tsc -b`, `npm run build` and `npm test` (4 tests) all pass.
+#### Feature 1: перевірка каталогу карток Pokémon
 
-### Code review
+##### Context
+Каталог уже реалізований (React 19, Vite, TypeScript, Tailwind v4, PokeAPI). Треба звірити його з вимогами завдання: картки, індикатор завантаження, повідомлення про помилку. Далі: тести, перевірка в Chrome, ваша перевірка, коміт і заміна розділу Feature 1 у NOTES.md.
 
-None. In this session I did not run `/code-review` for this feature, so there are no findings and no decisions about them.
+##### Що вже є
+- `src/App.tsx`: «Завантаження…», помилка з `role="alert"` і кнопкою «Спробувати ще раз», «Завантажити ще».
+- `src/api/pokemon.ts`, `PokemonCard`, `PokemonGrid`.
+- Тести: API (`pokemon.test.ts`), `PokemonCard.test.tsx`, пошук (`App.test.tsx`).
 
-### After review
+##### Прогалина
+У `src/App.test.tsx` немає тестів для самого каталогу (Feature 1): перше завантаження карток, текст «Завантаження…», помилка першого завантаження і повтор, «Завантажити ще», зникнення кнопки на останній сторінці.
 
-None. There was no review, so there were no requests to fix or explain anything.
+##### Кроки
+1. Запустити `npm run lint`, `tsc -b`, `npm run build`, `npm test`. Зафіксувати результат до змін.
+2. Додати в `src/App.test.tsx` тести каталогу (мок `fetch`, як у наявних тестах пошуку). Код `App.tsx` не чіпати, якщо тести проходять.
+3. Chrome (dev-сервер):
+   - 24 картки, усі зображення завантажені;
+   - стан завантаження (затримка/повільна мережа);
+   - помилка через підміну `fetch`, повтор;
+   - «Завантажити ще»;
+   - консоль: помилки навести дослівно;
+   - мобільна ширина: спробувати ще раз, якщо не вийде, написати, що не перевірено.
+4. Ви перевіряєте вручну.
+5. Після вашого «ок»: один коміт, Conventional Commits (`test:` для нових тестів), без `NOTES.md`-сюрпризів. Коміт лише за вашою командою.
+6. NOTES.md: замінити розділ «Feature 1: Pokémon cards» на «Feature 1» з підрозділами Prompt (заповнений промпт), Plan changes (українською), Plan (цей план, заголовки на три рівні нижчі).
+   - Архітектурні рішення (стек, PokeAPI, «Завантажити ще» по 24, українська UI) зберігаються.
+   - Опис реалізації («що збудовано», «сюрпризи», «браузерна перевірка») замінюється даними цієї перевірки. Те, чого бракує (тести каталогу), додається.
+   - Розділ Feature 2 не чіпати.
+
+##### Рішення, які я прийняв
+- Трактую вашу відповідь так: у NOTES.md зберігаю архітектурні рішення, а опис реалізації заміняю новим. Якщо мали на увазі інше, скажіть.
+- Plan changes: None, якщо ви не вкажете змін до цього плану.
+
+##### Перевірка
+`npm test`, `npm run lint`, `npm run build`; Chrome-сценарій з кроку 3 з консоллю.
+
+### Architectural decisions (kept)
+
+- Vite + React + TypeScript + Tailwind v4, ESLint and Vitest.
+- PokeAPI list endpoint `/pokemon?limit=24&offset=N`. Artwork URLs are built from the Pokémon id, so there are no extra requests per card.
+- Ukrainian UI text. "Завантажити ще" button, 24 cards per page.
+- Types are not shown on cards because the list endpoint does not return them.
+
+### Implementation
+
+Код Feature 1 уже існував. У цій сесії я його не змінював, лише звірив із вимогами і додав тести.
+
+- `src/api/pokemon.ts` (`fetchPokemonPage`), `PokemonCard`, `PokemonGrid`, `App` зі станом завантаження, помилкою (`role="alert"`) і кнопкою «Спробувати ще раз».
+- Прогалина: у `src/App.test.tsx` були лише тести пошуку. Додано 4 тести каталогу: індикатор «Завантаження…» і перші картки; помилка першої сторінки, повтор і відновлення; наступна сторінка і зникнення кнопки на останній; помилка пізнішої сторінки зберігає завантажені картки.
+
+### Checks
+
+- До змін: `npm run lint`, `tsc -b`, `npm test` (24 тести) — без помилок.
+- Після змін: `npm run lint`, `tsc -b`, `npm run build` — без помилок; `npm test` — 28 тестів пройшли.
 
 ### Browser check
 
-The Chrome tools only appeared after the user restarted with `claude --chrome` and ran `/chrome`. Before that I checked the dev server only with `curl` (page 200, artwork URL 200).
+Dev-сервер уже працював на порту 5174 (я його не запускав). Claude in Chrome:
+- Відкрив сторінку: 24 картки, 24 із 24 зображень завантажені, перші: #001 Bulbasaur, #002 Ivysaur, #003 Venusaur. Скріншот: сітка з номерами й іменами.
+- Повільний `fetch` (підміна із затримкою 1,5 с) і «Завантажити ще»: з'явилось «Завантаження…», кнопка зникла, потім 48 карток.
+- `fetch` відхилено (підміна): «Не вдалося завантажити покемонів.» з кнопкою повтору, 48 карток лишились.
+- `fetch` відновлено, «Спробувати ще раз»: 72 картки, 72 унікальні, повідомлення зникло.
+- Консоль: помилок і винятків немає (є лише діагностичні повідомлення розширення Chrome).
+- Не перевірено: адаптивність. Зміна розміру вікна не змінила viewport (`innerWidth` лишився 1620, 6 колонок). Справжню мережеву помилку не перевіряв, лише підміну `fetch`.
 
-- Opened the page (dev server) and counted elements with JavaScript: 24 cards, 24 of 24 images loaded, first names Bulbasaur, Ivysaur, Venusaur; the screenshot showed the grid with numbers and names.
-- Read the console: no errors.
-- Clicked "Завантажити ще" (through JavaScript): 48 cards, 48 unique names, the last one is Venonat.
-- Replaced `fetch` with a rejected promise and clicked "Завантажити ще": the alert "Не вдалося завантажити покемонів." with a retry button appeared, the 48 cards stayed.
-- Restored `fetch` and clicked "Спробувати ще раз": 72 cards, 72 unique names, the alert disappeared.
-- Read the console again: no errors.
-- Resized the window to 400x800 and took a screenshot: the layout still had 6 columns. The resize did not change the viewport, so I could not check the responsive layout.
-- Not checked in the browser: a real network failure (only simulated with `fetch`) and the responsive layout. The user replied "Активність перевірив"; this is not a clear confirmation of the layout, so I do not count it as one.
+### Open points
 
-**Open points.** Types are not shown on cards because the list endpoint does not return them. They can be added in the details feature.
+Адаптивний макет не перевірено в браузері; ручна перевірка користувачем.
 
 ## Feature 2: Пошук покемонів за ім'ям
 

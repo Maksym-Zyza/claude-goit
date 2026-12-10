@@ -167,3 +167,76 @@ describe('App search', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
+
+describe('App catalog', () => {
+  const SECOND_PAGE = [entry(3, 'venusaur')]
+
+  function stubPages(handler: (offset: number) => unknown) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => handler(Number(new URL(url).searchParams.get('offset')))),
+    )
+  }
+  const ok = (results: unknown[], next: string | null) => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ next, results }),
+  })
+  const fail = { ok: false, status: 500, json: async () => ({}) }
+
+  it('shows the loading text, then the first cards', async () => {
+    let release!: () => void
+    stubPages(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve(ok(FIRST_PAGE, 'x'))
+        }),
+    )
+    render(<App />)
+    expect(screen.getByText('Завантаження…')).toBeInTheDocument()
+    expect(screen.queryByText('Bulbasaur')).not.toBeInTheDocument()
+
+    await act(async () => release())
+    expect(screen.queryByText('Завантаження…')).not.toBeInTheDocument()
+    expect(screen.getByText('Bulbasaur')).toBeInTheDocument()
+    expect(screen.getByText('Ivysaur')).toBeInTheDocument()
+  })
+
+  it('shows an error with a retry button when the first page fails, and recovers', async () => {
+    let failing = true
+    stubPages(() => (failing ? fail : ok(FIRST_PAGE, 'x')))
+    render(<App />)
+    await flush()
+    expect(screen.getByRole('alert')).toHaveTextContent('Не вдалося завантажити покемонів.')
+    expect(screen.queryByText('Bulbasaur')).not.toBeInTheDocument()
+
+    failing = false
+    fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }))
+    await flush()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('Bulbasaur')).toBeInTheDocument()
+  })
+
+  it('appends the next page and hides the button on the last page', async () => {
+    stubPages((offset) => (offset === 0 ? ok(FIRST_PAGE, 'x') : ok(SECOND_PAGE, null)))
+    render(<App />)
+    await flush()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Завантажити ще' }))
+    await flush()
+    expect(screen.getByText('Bulbasaur')).toBeInTheDocument()
+    expect(screen.getByText('Venusaur')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Завантажити ще' })).not.toBeInTheDocument()
+  })
+
+  it('keeps loaded cards when a later page fails', async () => {
+    stubPages((offset) => (offset === 0 ? ok(FIRST_PAGE, 'x') : fail))
+    render(<App />)
+    await flush()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Завантажити ще' }))
+    await flush()
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getByText('Bulbasaur')).toBeInTheDocument()
+  })
+})
